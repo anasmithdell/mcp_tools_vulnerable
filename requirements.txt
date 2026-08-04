@@ -1,16 +1,16 @@
 # Intentionally vulnerable dependencies for demonstration
 
-# MCP SDK (actual MCP protocol implementation)
-mcp>=1.0.0
-
-# HTTP server for MCP
-uvicorn>=0.20.0
-starlette>=0.27.0
+# HTTP server (Flask)
+Flask==2.0.1
+Werkzeug>=2.0,<2.1
+Jinja2>=3.0,<3.1
+click>=8.0,<8.1
+itsdangerous>=2.0,<2.1
+MarkupSafe>=2.0,<2.1
 
 # Vulnerable dependencies
 PyYAML==5.3.1
 cryptography==3.3.1
-lxml==4.6.2
 
 # Additional dependencies
 six>=1.16
