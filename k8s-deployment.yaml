@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aca-system
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-tools-vulnerable
+  namespace: aca-system
+  labels:
+    app: mcp-tools-vulnerable
+    phase: "0"
+    security: vulnerable-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-tools-vulnerable
+  template:
+    metadata:
+      labels:
+        app: mcp-tools-vulnerable
+    spec:
+      containers:
+      - name: mcp-tools-vulnerable
+        image: us-east1-docker.pkg.dev/qwiklabs-gcp-03-d8ba636a092e/aca/mcp-tools-vulnerable:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: mcp
+          protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        env:
+        - name: FLASK_ENV
+          value: "development"
+        - name: DEBUG
+          value: "true"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-tools-vulnerable
+  namespace: aca-system
+  labels:
+    app: mcp-tools-vulnerable
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: mcp
+  selector:
+    app: mcp-tools-vulnerable
